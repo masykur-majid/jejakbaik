@@ -3,11 +3,14 @@
 namespace App\Filament\Resources\StudentPoints\Tables;
 
 use App\Filament\Imports\StudentImporter;
+use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\ImportAction;
 use Filament\Actions\ViewAction;
+use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\TextInput;
 use Filament\Support\Colors\Color;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Enums\FiltersLayout;
@@ -45,6 +48,33 @@ class StudentPointsTable
             ])
             ->recordActions([
                 ViewAction::make(),
+                Action::make('create_sp1')
+                    ->label('Terbitkan SP 1')
+                    ->icon('heroicon-o-document-text')
+                    ->color('danger')
+                    ->visible(fn ($record) => $record->current_points <= 100) // Muncul jika poin <= 100
+                    ->schema([
+                        TextInput::make('letter_number')
+                            ->label('Nomor Surat')
+                            ->required(),
+                        DatePicker::make('issued_date')
+                            ->label('Tanggal Terbit')
+                            ->default(now())
+                            ->required(),
+                    ])
+                    ->action(function ($record, array $data) {
+                        $letter = \App\Models\WarningLetter::create([
+                            'student_id' => $record->id,
+                            'letter_number' => $data['letter_number'],
+                            'type' => 'SP1',
+                            'attachment' => '3 lembar',
+                            'academic_year' => '2025/2026',
+                            'issued_date' => $data['issued_date'],
+                        ]);
+
+                        // Redirect atau tampilkan notifikasi sukses dengan link download
+                        return redirect()->route('warning-letter.print', $letter);
+                    })
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
