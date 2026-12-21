@@ -16,6 +16,7 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Enums\FiltersLayout;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 
 class StudentPointsTable
 {
@@ -45,7 +46,31 @@ class StudentPointsTable
                     ->label('Class Name')
                     ->relationship('classgroup', 'class_name')
                     ->placeholder('-'),
+                SelectFilter::make('point_threshold')
+                    ->label('Kondisi Poin Siswa')
+                    ->options([
+                        'lte_100' => 'Kurang dari atau sama dengan 100',
+                        'lte_50' => 'Kurang dari atau sama dengan 50',
+                        'zero' => 'Tepat 0 poin',
+                    ])
+                    ->placeholder('Semua kondisi')
+                    ->query(fn (Builder $query, array $data) => match ($data['value'] ?? null) {
+                        'lte_100' => $query->where('current_points', '<=', 100),
+                        'lte_50' => $query->where('current_points', '<=', 50),
+                        'zero' => $query->where('current_points', '=', 0),
+                        default => null,
+                    }),
             ])
+            ->filtersLayout(FiltersLayout::AboveContent)
+            ->filtersFormColumns([
+                'default' => 1,
+                'md' => 2,
+            ])
+            ->filtersApplyAction(
+                fn (Action $action) => $action
+                    ->label('Terapkan')
+                    ->extraAttributes(['class' => 'student-points-filter-apply'], merge: true),
+            )
             ->recordActions([
                 ViewAction::make(),
                 Action::make('create_sp1')
