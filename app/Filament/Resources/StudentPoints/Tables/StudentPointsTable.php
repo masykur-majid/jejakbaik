@@ -3,6 +3,8 @@
 namespace App\Filament\Resources\StudentPoints\Tables;
 
 use App\Filament\Imports\StudentImporter;
+use App\Models\Student;
+use App\Models\WarningLetter;
 use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
@@ -30,15 +32,10 @@ class StudentPointsTable
                     ->sortable()
                     ->searchable(),
                 TextColumn::make('classGroup.class_name'),
-                TextColumn::make('current_points')
+                TextColumn::make('current_point')
                     ->label('Point')
                     ->badge()
-                    ->color(fn (int $state): string => match(true) {
-                        $state <= 0 => 'Colour4',
-                        $state <= 50 => 'danger',
-                        $state <= 100 => 'warning',
-                        default       => 'success',
-                    })
+                   
                     
             ])
             ->filters([
@@ -55,9 +52,9 @@ class StudentPointsTable
                     ])
                     ->placeholder('Semua kondisi')
                     ->query(fn (Builder $query, array $data) => match ($data['value'] ?? null) {
-                        'lte_100' => $query->where('current_points', '<=', 100),
-                        'lte_50' => $query->where('current_points', '<=', 50),
-                        'zero' => $query->where('current_points', '=', 0),
+                        'lte_100' => $query->where('current_point', '<=', 100),
+                        'lte_50' => $query->where('current_point', '<=', 50),
+                        'zero' => $query->where('current_point', '=', 0),
                         default => null,
                     }),
             ])
@@ -72,34 +69,99 @@ class StudentPointsTable
                     ->extraAttributes(['class' => 'student-points-filter-apply'], merge: true),
             )
             ->recordActions([
-                ViewAction::make(),
+                Action::make('view_sp1')
+                    ->label('Lihat SP1')
+                    ->icon('heroicon-o-document-text')
+                    ->visible(fn (Student $record): bool => WarningLetter::query()
+                        ->where('student_id', $record->id)
+                        ->where('type', 'SP1')
+                        ->exists())
+                    ->url(fn (Student $record): string => route(
+                        'warning-letter.print',
+                        WarningLetter::query()
+                            ->where('student_id', $record->id)
+                            ->where('type', 'SP1')
+                            ->firstOrFail()
+                    ))
+                    ->openUrlInNewTab(),
                 Action::make('create_sp1')
-                    ->label('Terbitkan SP 1')
+                    ->label('Terbitkan SP-1')
                     ->icon('heroicon-o-document-text')
                     ->color('danger')
-                    ->visible(fn ($record) => $record->current_points <= 100) // Muncul jika poin <= 100
+                    ->visible(fn (Student $record): bool => $record->current_point <= 100 && !WarningLetter::query()
+                                        ->where('student_id', $record->id)
+                                        ->where('type', 'SP1')
+                                        ->exists())
                     ->schema([
                         TextInput::make('letter_number')
                             ->label('Nomor Surat')
+                            ->helperText('Silakan hubungi admin untuk mendapatkan nomor surat dan tanggal terbit')
                             ->required(),
                         DatePicker::make('issued_date')
                             ->label('Tanggal Terbit')
                             ->default(now())
                             ->required(),
                     ])
-                    ->action(function ($record, array $data) {
-                        $letter = \App\Models\WarningLetter::create([
-                            'student_id' => $record->id,
-                            'letter_number' => $data['letter_number'],
-                            'type' => 'SP1',
-                            'attachment' => '3 lembar',
-                            'academic_year' => '2025/2026',
-                            'issued_date' => $data['issued_date'],
-                        ]);
+                   ->action(function (Student $record, array $data) {
+                        $letter = WarningLetter::query()->firstOrCreate(
+                            ['student_id' => $record->id, 'type' => 'SP1'],
+                            [
+                                'letter_number' => $data['letter_number'],
+                                'attachment' => '3 lembar',
+                                'academic_year' => '2025/2026',
+                                'issued_date' => $data['issued_date'],
+                            ],
+                        );
 
-                        // Redirect atau tampilkan notifikasi sukses dengan link download
                         return redirect()->route('warning-letter.print', $letter);
-                    })
+                    }),
+
+                Action::make('view_sp2')
+                    ->label('Lihat SP2')
+                    ->icon('heroicon-o-document-text')
+                    ->visible(fn (Student $record): bool => WarningLetter::query()
+                        ->where('student_id', $record->id)
+                        ->where('type', 'SP2')
+                        ->exists())
+                    ->url(fn (Student $record): string => route(
+                        'warning-letter.print',
+                        WarningLetter::query()
+                            ->where('student_id', $record->id)
+                            ->where('type', 'SP2')
+                            ->firstOrFail()
+                    ))
+                    ->openUrlInNewTab(),
+                Action::make('create_sp2')
+                    ->label('Terbitkan SP-2')
+                    ->icon('heroicon-o-document-text')
+                    ->color('danger')
+                    ->visible(fn (Student $record): bool => $record->current_point <= 50 && !WarningLetter::query()
+                                        ->where('student_id', $record->id)
+                                        ->where('type', 'SP2')
+                                        ->exists())
+                    ->schema([
+                        TextInput::make('letter_number')
+                            ->label('Nomor Surat')
+                            ->helperText('Silakan hubungi admin untuk mendapatkan nomor surat dan tanggal terbit')
+                            ->required(),
+                        DatePicker::make('issued_date')
+                            ->label('Tanggal Terbit')
+                            ->default(now())
+                            ->required(),
+                    ])
+                   ->action(function (Student $record, array $data) {
+                        $letter = WarningLetter::query()->firstOrCreate(
+                            ['student_id' => $record->id, 'type' => 'SP2'],
+                            [
+                                'letter_number' => $data['letter_number'],
+                                'attachment' => '3 lembar',
+                                'academic_year' => '2025/2026',
+                                'issued_date' => $data['issued_date'],
+                            ],
+                        );
+
+                        return redirect()->route('warning-letter.print', $letter);
+                    }),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([

@@ -65,7 +65,7 @@ class PointLogDetailObserver
     public function updateStudentsPoint(int $studentId, int $pointAmount)
     {
         Student::where('id', $studentId)
-                ->increment('current_points', $pointAmount);
+                ->increment('current_point', $pointAmount);
     }
 
 }

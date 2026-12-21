@@ -30,7 +30,7 @@ class ParapointPanelProvider extends PanelProvider
         return $panel
             ->id('parapoint')
             ->path('parapoint')
-            ->viteTheme('resources/css/filament/parapoint/theme.css')
+            ->viteTheme('resources/css/filament/admin/theme.css')
             ->maxContentWidth('full')
             ->profile()
             ->topNavigation()

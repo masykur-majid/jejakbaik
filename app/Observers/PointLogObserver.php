@@ -35,7 +35,7 @@ class PointLogObserver
     {
         $details = $pointLog->pointLogDetails; 
         foreach ($details as $detail){
-            Student::where('id', $detail->student_id)->decrement('current_points', $detail->counted_point);
+            Student::where('id', $detail->student_id)->decrement('current_point', $detail->counted_point);
         }
     }
 

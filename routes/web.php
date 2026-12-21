@@ -12,6 +12,16 @@ Route::get('/', function () {
 Route::livewire('/view-point', 'pages::view-point');
 
 Route::get('/warning-letters/{record}/print', function (WarningLetter $record) {
+    $type = strtoupper($record->type);
+    $template = match ($type) {
+        'SP1' => 'warning-letter.sp1',
+        'SP2' => 'warning-letter.sp2',
+        'SP3' => 'warning-letter.sp3',
+        default => abort(404, 'Jenis surat peringatan tidak didukung.'),
+    };
+
+    abort_unless(view()->exists($template), 404, "Template surat {$type} belum tersedia.");
+
     $record->load(
         'student.classGroup.vocation',
         'student.classGroup.teacher',
@@ -36,15 +46,15 @@ Route::get('/warning-letters/{record}/print', function (WarningLetter $record) {
         ->filter(fn ($detail) => $detail->conductRule?->category === 'Achievement')
         ->values();
 
-    $pdf = Pdf::loadView('warning-letter.sp1', [
+    $pdf = Pdf::loadView($template, [
         'letter' => $record,
         'student' => $student,
         'violations' => $violations,
         'achievements' => $achievements,
         'totalViolationPoints' => $violations->sum(fn ($detail) => abs((int) $detail->counted_point)),
         'totalAchievementPoints' => $achievements->sum(fn ($detail) => abs((int) $detail->counted_point)),
-        'remainingPoints' => $student->current_points,
+        'remainingPoints' => $student->current_point,
     ])->setPaper('A4', 'portrait');
 
-    return $pdf->stream('SP1-' . $student->student_name . '.pdf');
+    return $pdf->stream($type . '-' . $student->student_name . '.pdf');
 })->name('warning-letter.print')->middleware(['auth']);

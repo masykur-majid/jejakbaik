@@ -34,10 +34,6 @@ class StudentImporter extends Importer
                 ->requiredMapping()
                 ->numeric()
                 ->rules(['required', 'numeric']),
-            ImportColumn::make('current_points')
-                ->requiredMapping()
-                ->numeric()
-                ->rules(['required', 'numeric']),
         ];
     }
 

@@ -19,10 +19,10 @@ class StudentPointInfolist
                 Section::make('Point Summary')
                     ->columns(3)
                     ->schema([
-                        TextEntry::make('current_points')
+                        TextEntry::make('current_point')
                             ->label('Sisa Poin')
                             ->color(function ($record){
-                                $points = $record->current_points;
+                                $points = $record->current_point;
                                 if($points >=101 )return Color::Emerald;
                                 elseif($points <= 100 && $points >=51) return Color::Yellow;
                                 elseif($points <= 50) return Color::Red;
