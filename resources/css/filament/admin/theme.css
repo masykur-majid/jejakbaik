@@ -2,3 +2,34 @@
 
 @source '../../../../app/Filament/**/*';
 @source '../../../../resources/views/filament/**/*';
+
+.fi-ta-filters:has(.student-points-filter-apply) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 1rem;
+    align-items: end;
+}
+
+.fi-ta-filters:has(.student-points-filter-apply) > .fi-ta-filters-header {
+    grid-column: 1 / -1;
+}
+
+.fi-ta-filters:has(.student-points-filter-apply) > .fi-sc-form {
+    grid-column: 1;
+    grid-row: 2;
+}
+
+.fi-ta-filters:has(.student-points-filter-apply) > .fi-ta-filters-actions-ctn {
+    grid-column: 2;
+    grid-row: 2;
+}
+
+@media (max-width: 767px) {
+    .fi-ta-filters:has(.student-points-filter-apply) {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .fi-ta-filters:has(.student-points-filter-apply) > .fi-ta-filters-actions-ctn {
+        grid-column: 1;
+        grid-row: 3;
+    }
+}
