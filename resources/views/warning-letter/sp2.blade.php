@@ -135,7 +135,7 @@
         <tr>
             <td>Lampiran</td>
             <td>:</td>
-            <td>{{ $letter->attachment ?? '1 lembar' }}</td>
+            <td>1 berkas</td>
         </tr>
         <tr>
             <td>Perihal</td>
