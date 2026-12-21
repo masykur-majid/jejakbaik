@@ -207,7 +207,7 @@
             <td style="width: 45%;">
                 <br>
                 Mengetahui,<br>
-                Kepala SMKS 1 Parahyangan
+                Kepala {{ $student->current_grade < 10 ? 'SMP Parahyangan' : 'SMKS 1 Parahyangan' }}
             </td>
             <td style="width: 20%;">&nbsp;</td>
             <td style="width: 35%; vertical-align: bottom;">
@@ -226,12 +226,12 @@
         </tr>
         <tr>
             <td>
-                <strong class="sig-nowrap"><u>IMAS ISRANI HARTINI, B.Sc., S.Pd.</u></strong><br>
-                NUPTK. 5954757658130102
+                <strong class="sig-nowrap"><u>{{ ucwords($student->current_grade < 10 ? 'Aldi Eliyan Saputra, S.Pd.' : 'Imas Israni Hartini, B.Sc., S.Pd.') }}</u></strong><br>
+                NUPTK. {{ $student->current_grade < 10 ? '6249776677130093' : '5954757658130102' }}
             </td>
             <td>&nbsp;</td>
             <td>
-                <strong class="sig-nowrap"><u>{{ $student->classGroup?->teacher?->teacher_name ?? 'NAMA WALI KELAS' }}</u></strong><br>
+                <strong class="sig-nowrap"><u>{{ ucwords($student->classGroup?->teacher?->teacher_name ?? 'nama wali kelas') }}</u></strong><br>
                 NUPTK. {{ $student->classGroup?->teacher?->nuptk ?? '-' }}
             </td>            
         </tr>
